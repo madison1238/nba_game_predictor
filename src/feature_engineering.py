@@ -2,9 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-# --------------------------------------------------
-# 1. LOAD DATA
-# --------------------------------------------------
+
 
 DATA_DIR = Path("../data")
 PROCESSED_DIR = DATA_DIR / "processed"
@@ -100,9 +98,25 @@ team_games = team_games.rename(columns={
 
 
 
+
+
+
+for stat in rolling_stats:
+    feature_name = f"season_{stat}"
+    team_games[feature_name] = (
+        team_games.groupby(["teamId", "season"])[stat]
+        .transform(
+            lambda values: values.shift(1).expanding(
+                min_periods=1
+            ).mean()
+        )
+    )
+
+team_games = team_games.rename(columns={"season_win": "season_winPct"})
 print("\nRolling features calculated!")
-print("\nAtlanta Hawks rolling statistics:")
+
 atlanta = team_games[team_games["teamId"] == "1610612737"]
+print("\nAtlanta Hawks rolling statistics:")
 print(
     atlanta[[
         "gameDate",
@@ -112,6 +126,19 @@ print(
         "pointsFor",
         "last5_pointsFor",
         "last10_pointsFor"
+    ]].head(12)
+)
+
+print("\nSeason-to-date features calculated!")
+print("\nAtlanta Hawks season statistics:")
+print(
+    atlanta[[
+        "gameDate",
+        "season",
+        "win",
+        "season_winPct",
+        "pointsFor",
+        "season_pointsFor"
     ]].head(12)
 )
 

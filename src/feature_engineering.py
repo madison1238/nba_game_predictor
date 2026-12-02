@@ -174,7 +174,6 @@ for feature in feature_columns:
 print("\nHome vs. away differences calculated!")
 
 
-
 print("\n" + "=" * 50)
 print("FINAL MATCHUP DATASET VALIDATION")
 print("=" * 50)
@@ -192,6 +191,72 @@ print("\nFinal dataset shape:", matchups.shape)
 matchups = matchups.sort_values(
     "gameDateTimeEst"
 ).reset_index(drop=True)
+
+
+
+
+
+feature_columns = [
+    col for col in matchups.columns
+    if col.startswith(("home_", "away_", "diff_"))
+]
+
+missing_by_column = (
+    matchups[feature_columns]
+    .isna()
+    .sum()
+    .sort_values(ascending=False)
+)
+print("\nMissing values by feature:")
+print(missing_by_column[missing_by_column > 0])
+
+games_with_missing = matchups[
+    feature_columns
+].isna().any(axis=1).sum()
+
+print(
+    f"\nGames with at least one missing feature: "
+    f"{games_with_missing}"
+)
+
+print(
+    f"Games with no missing features: "
+    f"{len(matchups) - games_with_missing}"
+)
+
+print("\nMISSING VALUES BY FEATURE GROUP")
+
+for group in ["last5", "last10", "season", "restDays"]:
+    columns = [
+        col for col in feature_columns
+        if group in col
+    ]
+
+    total_missing = matchups[columns].isna().sum().sum()
+
+    print(f"{group}: {total_missing:,} missing values")
+
+
+matchups = matchups.sort_values("gameDateTimeEst").reset_index(drop=True)
+
+train_cutoff = matchups["gameDateTimeEst"].quantile(0.70)
+validation_cutoff = matchups["gameDateTimeEst"].quantile(0.85)
+
+print("\nCHRONOLOGICAL DATA SPLIT")
+print(f"Training ends: {train_cutoff}")
+print(f"Validation ends: {validation_cutoff}")
+
+train = matchups[matchups["gameDateTimeEst"] <= train_cutoff]
+validation = matchups[
+    (matchups["gameDateTimeEst"] > train_cutoff) &
+    (matchups["gameDateTimeEst"] <= validation_cutoff)
+]
+test = matchups[matchups["gameDateTimeEst"] > validation_cutoff]
+
+print(f"\nTraining games: {len(train):,}")
+print(f"Validation games: {len(validation):,}")
+print(f"Testing games: {len(test):,}")
+
 
 output_path = PROCESSED_DIR / "matchups_features.csv"
 matchups.to_csv(output_path, index=False)

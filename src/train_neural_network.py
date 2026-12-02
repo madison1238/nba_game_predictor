@@ -32,8 +32,8 @@ if torch.cuda.is_available():
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data" / "processed"
-MODEL_DIR = PROJECT_DIR / "models"
-RESULTS_DIR = PROJECT_DIR / "results" / "weight_decay_01"
+MODEL_DIR = PROJECT_DIR / "models" / "dropout_0_1"
+RESULTS_DIR = PROJECT_DIR / "results" / "dropout_0_1"
 
 PLOT_DIR = RESULTS_DIR / "plots"
 
@@ -125,7 +125,7 @@ class NBAGamePredictor(nn.Module):
 
 
 INPUT_SIZE = X_train_tensor.shape[1]
-HIDDEN_LAYERS = [128, 64, 32]
+HIDDEN_LAYERS = [ 64, 32]
 
 model = NBAGamePredictor(input_size=INPUT_SIZE,hidden_layers=HIDDEN_LAYERS,dropout_rate=DROPOUT_RATE)
 model = model.to(DEVICE)
@@ -207,7 +207,7 @@ def train_model():
     print(f"Epochs: {EPOCHS}")
     print(f"Batch size: {BATCH_SIZE}")
     print(f"Weight Decay: {WEIGHT_DECAY}")
-    print(f"Hidden Layers: f{HIDDEN_LAYERS}")
+    print(f"Dropout: {DROPOUT_RATE}")
 
     with open (f"{RESULTS_DIR}/model_info.txt", 'w') as f:
         f.write(f"\nArchitecture: {HIDDEN_LAYERS}\n")
@@ -215,9 +215,8 @@ def train_model():
         f.write(f"Learning rate: {LEARNING_RATE}\n")
         f.write(f"Epochs: {EPOCHS}\n")
         f.write(f"Batch size: {BATCH_SIZE}\n")
-        f.write(f"Weight Decay: {WEIGHT_DECAY}")
-        f.write(f"Hidden Layers: {HIDDEN_LAYERS}")
-
+        f.write(f"Weight Decay: {WEIGHT_DECAY}\n")
+        f.wrote(f"Dropout: {DROPOUT_RATE}\n")
 
 
 

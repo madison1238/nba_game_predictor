@@ -1,0 +1,7 @@
+
+Architecture: [64, 32]
+Optimizer: Adam
+Learning rate: 0.001
+Epochs: 100
+Batch size: 128
+Weight Decay: 0.01Hidden Layers: [64, 32]

@@ -20,6 +20,7 @@ BATCH_SIZE = 128
 LEARNING_RATE = 0.001
 EPOCHS = 100
 DROPOUT_RATE = 0.2
+WEIGHT_DECAY = 0.0001
 
 random.seed(RANDOM_SEED)
 np.random.seed(RANDOM_SEED)
@@ -34,7 +35,7 @@ DATA_DIR = PROJECT_DIR / "data" / "processed"
 MODEL_DIR = PROJECT_DIR / "models"
 RESULTS_DIR = PROJECT_DIR / "results"
 
-PLOT_DIR = RESULTS_DIR / "plots" / "neural_network"
+PLOT_DIR = RESULTS_DIR / "plots" / "neural_network / weight_decay"
 
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 PLOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -187,7 +188,7 @@ def train_model():
     print("=" * 55)
     model = NBAGamePredictor(input_size=INPUT_SIZE,hidden_layers=HIDDEN_LAYERS,dropout_rate=DROPOUT_RATE).to(DEVICE)
     criterion = nn.BCEWithLogitsLoss()
-    optimizer = torch.optim.Adam( model.parameters(),lr=LEARNING_RATE)
+    optimizer = torch.optim.Adam( model.parameters(),lr=LEARNING_RATE,weight_decay=WEIGHT_DECAY)
     best_validation_loss = float("inf")
     best_epoch = 0
     model_path = MODEL_DIR / "nba_neural_network.pth"

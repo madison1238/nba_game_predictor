@@ -32,8 +32,8 @@ if torch.cuda.is_available():
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data" / "processed"
-MODEL_DIR = PROJECT_DIR / "models" / "dropout_0_1"
-RESULTS_DIR = PROJECT_DIR / "results" / "dropout_0_1"
+MODEL_DIR = PROJECT_DIR / "models" / "dropout_0_3"
+RESULTS_DIR = PROJECT_DIR / "results" / "dropout_0_3"
 
 PLOT_DIR = RESULTS_DIR / "plots"
 

@@ -100,3 +100,53 @@ print("\nData preparation complete!")
 print(f"Training batches:   {len(train_loader)}")
 print(f"Validation batches: {len(val_loader)}")
 print(f"Tensor device:      {X_train_tensor.device}")
+
+
+
+class NBAGamePredictor(nn.Module):
+    def __init__( self,input_size,hidden_layers,dropout_rate=0.2):
+        super().__init__()
+        layers = []
+        previous_size = input_size
+        for hidden_size in hidden_layers:
+            layers.append(nn.Linear(previous_size, hidden_size))
+            layers.append(nn.ReLU())
+            layers.append(nn.Dropout(dropout_rate))
+            previous_size = hidden_size
+
+        layers.append(nn.Linear(previous_size, 1))
+        self.network = nn.Sequential(*layers)
+
+    def forward(self, x):
+        return self.network(x)
+
+
+
+
+INPUT_SIZE = X_train_tensor.shape[1]
+HIDDEN_LAYERS = [128, 64, 32]
+
+model = NBAGamePredictor(input_size=INPUT_SIZE,hidden_layers=HIDDEN_LAYERS,dropout_rate=DROPOUT_RATE)
+model = model.to(DEVICE)
+
+print("\nNeural Network Architecture:")
+print(model)
+total_parameters = sum(parameter.numel()for parameter in model.parameters())
+print(f"\nTotal trainable parameters: {total_parameters:,}")
+
+
+#testing forward pass
+
+sample_batch = next(iter(train_loader))[0].to(DEVICE)
+
+model.eval()
+
+with torch.no_grad():
+    sample_output = model(sample_batch)
+
+print("\nForward Pass Test:")
+print(f"Input shape:  {sample_batch.shape}")
+print(f"Output shape: {sample_output.shape}")
+
+print("\nFirst 5 raw predictions:")
+print(sample_output[:5])

@@ -76,18 +76,6 @@ team_games["previousGameDate"] = (team_games.groupby("teamId")["gameDateTimeEst"
 team_games["restDays"] = ( team_games["gameDateTimeEst"] - team_games["previousGameDate"]).dt.total_seconds() / (60 * 60 * 24)
 print("\nRest days calculated!")
 
-atlanta = team_games[team_games["teamId"] == "1610612737"]
-print("\nAtlanta Hawks rest days:")
-print(
-    atlanta[[
-        "gameDateTimeEst",
-        "previousGameDate",
-        "restDays"
-    ]].head(12)
-)
-
-
-
 rolling_stats = [
     "win",
     "pointsFor",
@@ -113,10 +101,6 @@ team_games = team_games.rename(columns={
 
 
 
-
-
-
-
 for stat in rolling_stats:
     feature_name = f"season_{stat}"
     team_games[feature_name] = (
@@ -130,38 +114,90 @@ for stat in rolling_stats:
 
 team_games = team_games.rename(columns={"season_win": "season_winPct"})
 print("\nRolling features calculated!")
-
-atlanta = team_games[team_games["teamId"] == "1610612737"]
-print("\nAtlanta Hawks rolling statistics:")
-print(
-    atlanta[[
-        "gameDate",
-        "win",
-        "last5_winPct",
-        "last10_winPct",
-        "pointsFor",
-        "last5_pointsFor",
-        "last10_pointsFor"
-    ]].head(12)
-)
-
 print("\nSeason-to-date features calculated!")
-print("\nAtlanta Hawks season statistics:")
-print(
-    atlanta[[
-        "gameDate",
-        "season",
-        "win",
-        "season_winPct",
-        "pointsFor",
-        "season_pointsFor"
-    ]].head(12)
+
+
+
+feature_columns = [column for column in team_games.columns
+    if column.startswith(("last5_", "last10_", "season_"))
+]
+feature_columns.append("restDays")
+print("\nTotal features per team:", len(feature_columns))
+print("Features:", feature_columns)
+home_features = team_games[team_games["isHome"] == 1][["gameId", "teamId"] + feature_columns].copy()
+away_features = team_games[team_games["isHome"] == 0][["gameId", "teamId"] + feature_columns].copy()
+home_features = home_features.rename(columns={"teamId": "home_teamId", **{col: f"home_{col}" for col in feature_columns}})
+away_features = away_features.rename(columns={"teamId": "away_teamId",**{col: f"away_{col}" for col in feature_columns}})
+
+
+matchups = games[[
+    "gameId",
+    "gameDateTimeEst",
+    "gameDate",
+    "hometeamId",
+    "awayteamId",
+    "hometeamCity",
+    "hometeamName",
+    "awayteamCity",
+    "awayteamName",
+    "homeWin"
+]].copy()
+
+matchups["hometeamId"] = matchups["hometeamId"].astype(str)
+matchups["awayteamId"] = matchups["awayteamId"].astype(str)
+
+matchups = matchups.merge(
+    home_features,
+    left_on=["gameId", "hometeamId"],
+    right_on=["gameId", "home_teamId"],
+    how="left",
+    validate="one_to_one"
 )
 
-print("\nTeam-game dataset created!")
-print(f"Rows: {len(team_games)}")
-print(f"Unique teams: {team_games['teamId'].nunique()}")
-print(f"Expected rows: {len(games) * 2}")
+matchups = matchups.merge(
+    away_features,
+    left_on=["gameId", "awayteamId"],
+    right_on=["gameId", "away_teamId"],
+    how="left",
+    validate="one_to_one"
+)
 
-print("\nPreview:")
-print(team_games.head())
+matchups = matchups.drop( columns=["home_teamId", "away_teamId"])
+
+
+for feature in feature_columns:
+    home_column = f"home_{feature}"
+    away_column = f"away_{feature}"
+    difference_column = f"diff_{feature}"
+    matchups[difference_column] = (matchups[home_column] - matchups[away_column])
+
+print("\nHome vs. away differences calculated!")
+
+
+
+print("\n" + "=" * 50)
+print("FINAL MATCHUP DATASET VALIDATION")
+print("=" * 50)
+
+print(f"Total games: {len(matchups)}")
+print(f"Duplicate game IDs: {matchups['gameId'].duplicated().sum()}")
+
+feature_missing = matchups[
+    [f"home_{col}" for col in feature_columns] +
+    [f"away_{col}" for col in feature_columns]
+].isna().sum().sum()
+
+print(f"Missing historical feature values: {feature_missing}")
+print("\nFinal dataset shape:", matchups.shape)
+matchups = matchups.sort_values(
+    "gameDateTimeEst"
+).reset_index(drop=True)
+
+output_path = PROCESSED_DIR / "matchups_features.csv"
+matchups.to_csv(output_path, index=False)
+print(f"\nFinal dataset saved to: {output_path}")
+print("\nDataset preview:")
+print(matchups.head())
+print("\nHome win distribution:")
+print(matchups["homeWin"].value_counts(normalize=True) * 100)
+

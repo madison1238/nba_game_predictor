@@ -71,6 +71,22 @@ team_games["season"] = team_games["gameDate"].apply( lambda date: date.year + 1 
 
 team_games = team_games.sort_values(["teamId", "gameDateTimeEst"]).reset_index(drop=True)
 
+team_games["previousGameDate"] = (team_games.groupby("teamId")["gameDateTimeEst"].shift(1))
+
+team_games["restDays"] = ( team_games["gameDateTimeEst"] - team_games["previousGameDate"]).dt.total_seconds() / (60 * 60 * 24)
+print("\nRest days calculated!")
+
+atlanta = team_games[team_games["teamId"] == "1610612737"]
+print("\nAtlanta Hawks rest days:")
+print(
+    atlanta[[
+        "gameDateTimeEst",
+        "previousGameDate",
+        "restDays"
+    ]].head(12)
+)
+
+
 
 rolling_stats = [
     "win",

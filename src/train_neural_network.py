@@ -19,7 +19,7 @@ RANDOM_SEED = 42
 BATCH_SIZE = 128
 LEARNING_RATE = 0.001
 EPOCHS = 100
-DROPOUT_RATE = 0.2
+DROPOUT_RATE = 0.3
 WEIGHT_DECAY = 0.01
 
 random.seed(RANDOM_SEED)
@@ -216,7 +216,7 @@ def train_model():
         f.write(f"Epochs: {EPOCHS}\n")
         f.write(f"Batch size: {BATCH_SIZE}\n")
         f.write(f"Weight Decay: {WEIGHT_DECAY}\n")
-        f.wrote(f"Dropout: {DROPOUT_RATE}\n")
+        f.write(f"Dropout: {DROPOUT_RATE}\n")
 
 
 

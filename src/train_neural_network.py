@@ -206,6 +206,18 @@ def train_model():
     print(f"Learning rate: {LEARNING_RATE}")
     print(f"Epochs: {EPOCHS}")
     print(f"Batch size: {BATCH_SIZE}")
+    print(f"Weight Decay: {WEIGHT_DECAY}")
+    print(f"Hidden Layers: f{HIDDEN_LAYERS}")
+
+    with open (f"{RESULTS_DIR}/model_info.txt", 'w') as f:
+        f.write(f"\nArchitecture: {HIDDEN_LAYERS}\n")
+        f.write(f"Optimizer: Adam\n")
+        f.write(f"Learning rate: {LEARNING_RATE}\n")
+        f.write(f"Epochs: {EPOCHS}\n")
+        f.write(f"Batch size: {BATCH_SIZE}\n")
+        f.write(f"Weight Decay: {WEIGHT_DECAY}")
+        f.write(f"Hidden Layers: {HIDDEN_LAYERS}")
+
 
 
 

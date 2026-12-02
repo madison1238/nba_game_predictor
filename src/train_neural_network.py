@@ -135,18 +135,215 @@ total_parameters = sum(parameter.numel()for parameter in model.parameters())
 print(f"\nTotal trainable parameters: {total_parameters:,}")
 
 
-#testing forward pass
+def train_one_epoch(model, train_loader, optimizer, criterion):
+    model.train()
+    total_loss = 0.0
+    correct_predictions = 0
+    total_samples = 0
+    for features, labels in train_loader:
+        features = features.to(DEVICE)
+        labels = labels.to(DEVICE)
+        optimizer.zero_grad()
+        outputs = model(features)
+        loss = criterion(outputs, labels)
+        loss.backward()
+        optimizer.step()
+        batch_size = features.size(0)
+        total_loss += loss.item() * batch_size
+        probabilities = torch.sigmoid(outputs)
+        predictions = (probabilities >= 0.5).float()
+        correct_predictions += (predictions == labels).sum().item()
+        total_samples += batch_size
+    average_loss = total_loss / total_samples
+    accuracy = correct_predictions / total_samples
+    return average_loss, accuracy
 
-sample_batch = next(iter(train_loader))[0].to(DEVICE)
 
-model.eval()
+def validate(model, validation_loader, criterion):
+    model.eval()
+    total_loss = 0.0
+    correct_predictions = 0
+    total_samples = 0
+    with torch.no_grad():
+        for features, labels in validation_loader:
+            features = features.to(DEVICE)
+            labels = labels.to(DEVICE)
+            outputs = model(features)
+            loss = criterion(outputs, labels)
+            batch_size = features.size(0)
+            total_loss += loss.item() * batch_size
+            probabilities = torch.sigmoid(outputs)
+            predictions = (probabilities >= 0.5).float()
+            correct_predictions += (predictions == labels).sum().item()
+            total_samples += batch_size
+    average_loss = total_loss / total_samples
+    accuracy = correct_predictions / total_samples
+    return average_loss, accuracy
 
-with torch.no_grad():
-    sample_output = model(sample_batch)
 
-print("\nForward Pass Test:")
-print(f"Input shape:  {sample_batch.shape}")
-print(f"Output shape: {sample_output.shape}")
+def train_model():
+    print("\n" + "=" * 55)
+    print("TRAINING NBA GAME PREDICTOR")
+    print("=" * 55)
+    model = NBAGamePredictor(input_size=INPUT_SIZE,hidden_layers=HIDDEN_LAYERS,dropout_rate=DROPOUT_RATE).to(DEVICE)
+    criterion = nn.BCEWithLogitsLoss()
+    optimizer = torch.optim.Adam( model.parameters(),lr=LEARNING_RATE)
+    best_validation_loss = float("inf")
+    best_epoch = 0
+    model_path = MODEL_DIR / "nba_neural_network.pth"
 
-print("\nFirst 5 raw predictions:")
-print(sample_output[:5])
+    training_losses = []
+    validation_losses = []
+
+    training_accuracies = []
+    validation_accuracies = []
+
+    learning_rates = []
+
+    print(f"\nArchitecture: {HIDDEN_LAYERS}")
+    print(f"Optimizer: Adam")
+    print(f"Learning rate: {LEARNING_RATE}")
+    print(f"Epochs: {EPOCHS}")
+    print(f"Batch size: {BATCH_SIZE}")
+
+
+
+    for epoch in range(EPOCHS):
+        training_loss, training_accuracy = train_one_epoch(
+            model,
+            train_loader,
+            optimizer,
+            criterion
+        )
+        validation_loss, validation_accuracy = validate(
+            model,
+            val_loader,
+            criterion
+        )
+        current_lr = optimizer.param_groups[0]["lr"]
+        training_losses.append(training_loss)
+        validation_losses.append(validation_loss)
+
+        training_accuracies.append(training_accuracy)
+        validation_accuracies.append(validation_accuracy)
+
+        learning_rates.append(current_lr)
+
+        print(
+            f"Epoch [{epoch + 1:03d}/{EPOCHS}] | "
+            f"Train Loss: {training_loss:.5f} | "
+            f"Val Loss: {validation_loss:.5f} | "
+            f"Train Acc: {training_accuracy * 100:.2f}% | "
+            f"Val Acc: {validation_accuracy * 100:.2f}%",
+            flush=True
+        )
+
+        if validation_loss < best_validation_loss:
+            best_validation_loss = validation_loss
+            best_epoch = epoch + 1
+            torch.save(
+                {
+                    "model_state_dict": model.state_dict(),
+                    "epoch": best_epoch,
+                    "validation_loss": best_validation_loss,
+                    "input_size": INPUT_SIZE,
+                    "hidden_layers": HIDDEN_LAYERS,
+                    "dropout_rate": DROPOUT_RATE,
+                    "learning_rate": LEARNING_RATE,
+                    "optimizer": "Adam",
+                    "seed": RANDOM_SEED
+                },
+                model_path
+            )
+
+            print("  Saved new best model!", flush=True)
+
+
+
+    history_path = RESULTS_DIR / "neural_network_history.csv"
+    with open(history_path, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow([
+            "Epoch",
+            "Training Loss",
+            "Validation Loss",
+            "Training Accuracy",
+            "Validation Accuracy",
+            "Learning Rate"
+        ])
+
+        for epoch in range(EPOCHS):
+            writer.writerow([
+                epoch + 1,
+                training_losses[epoch],
+                validation_losses[epoch],
+                training_accuracies[epoch],
+                validation_accuracies[epoch],
+                learning_rates[epoch]
+            ])
+
+    plot_model_history(training_losses, validation_losses)
+    plot_accuracy_history(training_accuracies,validation_accuracies)
+
+    print("\n" + "=" * 55)
+    print("TRAINING COMPLETE")
+    print("=" * 55)
+    print(f"Best epoch: {best_epoch}")
+    print(f"Best validation loss: {best_validation_loss:.6f}")
+    print(f"Saved model: {model_path}")
+    print(f"Training history: {history_path}")
+
+    return model_path
+
+
+
+def plot_model_history(training_losses, validation_losses):
+    epochs = range(1, len(training_losses) + 1)
+    plt.figure(figsize=(10, 6))
+    plt.plot(epochs, training_losses,label="Training Loss")
+    plt.plot( epochs, validation_losses,linestyle=":",label="Validation Loss")
+
+    best_epoch = validation_losses.index( min(validation_losses)) + 1
+    best_loss = min(validation_losses)
+    plt.scatter(best_epoch, best_loss, marker="o", s=70,label=f"Best Validation Loss (Epoch {best_epoch})" )
+
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.title("NBA Neural Network Training and Validation Loss")
+
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+    plot_path = PLOT_DIR / "training_loss.png"
+    plt.savefig(plot_path, dpi=300)
+    plt.close()
+    print(f"Saved loss plot: {plot_path}")
+
+
+
+
+def plot_accuracy_history(training_accuracies, validation_accuracies):
+    epochs = range(1, len(training_accuracies) + 1)
+    plt.figure(figsize=(10, 6))
+    plt.plot(epochs,[accuracy * 100 for accuracy in training_accuracies],label="Training Accuracy")
+
+    plt.plot(epochs,[accuracy * 100 for accuracy in validation_accuracies],linestyle=":",label="Validation Accuracy")
+
+    plt.xlabel("Epoch")
+    plt.ylabel("Accuracy (%)")
+    plt.title("NBA Neural Network Training and Validation Accuracy")
+
+    plt.legend()
+    plt.grid(alpha=0.3)
+    plt.tight_layout()
+
+    plot_path = PLOT_DIR / "training_accuracy.png"
+
+    plt.savefig(plot_path, dpi=300)
+    plt.close()
+
+    print(f"Saved accuracy plot: {plot_path}")
+
+
+if __name__ == "__main__":
+    train_model()

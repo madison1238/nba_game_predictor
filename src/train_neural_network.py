@@ -1,5 +1,4 @@
 import csv
-import pandas as pd
 import random
 from pathlib import Path
 
@@ -15,12 +14,12 @@ from sklearn.preprocessing import StandardScaler
 import joblib
 import matplotlib.pyplot as plt
 
-RANDOM_SEED = 42
+RANDOM_SEED = 456
 BATCH_SIZE = 128
 LEARNING_RATE = 0.001
 EPOCHS = 100
 DROPOUT_RATE = 0.2
-OPTIMIZER_NAME = "adam"  # "adam", "sgd", or "rmsprop"
+OPTIMIZER_NAME = "rmsprop"  # "adam", "sgd", or "rmsprop"
 WEIGHT_DECAY = 0.01
 
 random.seed(RANDOM_SEED)
@@ -32,9 +31,10 @@ if torch.cuda.is_available():
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
+EXPERIMENT_NAME = "rmsprop_s_456"
 DATA_DIR = PROJECT_DIR / "data" / "processed"
-MODEL_DIR = PROJECT_DIR / "models" / "sgd_lr_01"
-RESULTS_DIR = PROJECT_DIR / "results" / "sgd_lr_01"
+MODEL_DIR = PROJECT_DIR / "models" / "seed_testing" / EXPERIMENT_NAME
+RESULTS_DIR = PROJECT_DIR / "results" / "seed_testing" / EXPERIMENT_NAME
 
 PLOT_DIR = RESULTS_DIR / "plots"
 
@@ -307,8 +307,10 @@ def train_model():
                     "hidden_layers": HIDDEN_LAYERS,
                     "dropout_rate": DROPOUT_RATE,
                     "learning_rate": LEARNING_RATE,
-                    "optimizer": "Adam",
-                    "seed": RANDOM_SEED
+                    "optimizer": OPTIMIZER_NAME,
+                    "seed": RANDOM_SEED,
+                    "weight_decay": WEIGHT_DECAY,
+                    "batch_size": BATCH_SIZE
                 },
                 model_path
             )

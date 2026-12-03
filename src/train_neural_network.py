@@ -17,9 +17,10 @@ import matplotlib.pyplot as plt
 
 RANDOM_SEED = 42
 BATCH_SIZE = 128
-LEARNING_RATE = 0.1
+LEARNING_RATE = 0.001
 EPOCHS = 100
 DROPOUT_RATE = 0.2
+OPTIMIZER_NAME = "sgd"  # "adam", "sgd", or "rmsprop"
 WEIGHT_DECAY = 0.01
 
 random.seed(RANDOM_SEED)
@@ -32,8 +33,8 @@ if torch.cuda.is_available():
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data" / "processed"
-MODEL_DIR = PROJECT_DIR / "models" / "lr_1"
-RESULTS_DIR = PROJECT_DIR / "results" / "dropout_1"
+MODEL_DIR = PROJECT_DIR / "models" / "sgd"
+RESULTS_DIR = PROJECT_DIR / "results" / "sgd"
 
 PLOT_DIR = RESULTS_DIR / "plots"
 
@@ -123,6 +124,33 @@ class NBAGamePredictor(nn.Module):
 
 
 
+def create_optimizer(model):
+    if OPTIMIZER_NAME == "adam":
+        return torch.optim.Adam(
+            model.parameters(),
+            lr=LEARNING_RATE,
+            weight_decay=WEIGHT_DECAY
+        )
+
+    elif OPTIMIZER_NAME == "sgd":
+        return torch.optim.SGD(
+            model.parameters(),
+            lr=LEARNING_RATE,
+            momentum=0.9,
+            weight_decay=WEIGHT_DECAY
+        )
+
+    elif OPTIMIZER_NAME == "rmsprop":
+        return torch.optim.RMSprop(
+            model.parameters(),
+            lr=LEARNING_RATE,
+            weight_decay=WEIGHT_DECAY
+        )
+
+    else:
+        raise ValueError(f"Unknown optimizer: {OPTIMIZER_NAME}")
+
+
 
 INPUT_SIZE = X_train_tensor.shape[1]
 HIDDEN_LAYERS = [ 64, 32]
@@ -188,7 +216,7 @@ def train_model():
     print("=" * 55)
     model = NBAGamePredictor(input_size=INPUT_SIZE,hidden_layers=HIDDEN_LAYERS,dropout_rate=DROPOUT_RATE).to(DEVICE)
     criterion = nn.BCEWithLogitsLoss()
-    optimizer = torch.optim.Adam( model.parameters(),lr=LEARNING_RATE,weight_decay=WEIGHT_DECAY)
+    optimizer = create_optimizer(model)
     best_validation_loss = float("inf")
     best_epoch = 0
     model_path = MODEL_DIR / "nba_neural_network.pth"
@@ -202,7 +230,7 @@ def train_model():
     learning_rates = []
 
     print(f"\nArchitecture: {HIDDEN_LAYERS}")
-    print(f"Optimizer: Adam")
+    print(f"Optimizer: {OPTIMIZER_NAME}")
     print(f"Learning rate: {LEARNING_RATE}")
     print(f"Epochs: {EPOCHS}")
     print(f"Batch size: {BATCH_SIZE}")
@@ -211,7 +239,7 @@ def train_model():
 
     with open (f"{RESULTS_DIR}/model_info.txt", 'w') as f:
         f.write(f"\nArchitecture: {HIDDEN_LAYERS}\n")
-        f.write(f"Optimizer: Adam\n")
+        f.write(f"Optimizer: {OPTIMIZER_NAME}\n")
         f.write(f"Learning rate: {LEARNING_RATE}\n")
         f.write(f"Epochs: {EPOCHS}\n")
         f.write(f"Batch size: {BATCH_SIZE}\n")

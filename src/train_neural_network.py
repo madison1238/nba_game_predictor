@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 
 RANDOM_SEED = 42
 BATCH_SIZE = 128
-LEARNING_RATE = 0.0001
+LEARNING_RATE = 0.01
 EPOCHS = 100
 DROPOUT_RATE = 0.2
 WEIGHT_DECAY = 0.01
@@ -32,8 +32,8 @@ if torch.cuda.is_available():
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data" / "processed"
-MODEL_DIR = PROJECT_DIR / "models" / "lr_0001"
-RESULTS_DIR = PROJECT_DIR / "results" / "dropout_0001"
+MODEL_DIR = PROJECT_DIR / "models" / "lr_01"
+RESULTS_DIR = PROJECT_DIR / "results" / "lr_01"
 
 PLOT_DIR = RESULTS_DIR / "plots"
 

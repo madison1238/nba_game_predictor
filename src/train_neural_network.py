@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 
 RANDOM_SEED = 42
 BATCH_SIZE = 128
-LEARNING_RATE = 0.005
+LEARNING_RATE = 0.01
 EPOCHS = 100
 DROPOUT_RATE = 0.2
 OPTIMIZER_NAME = "sgd"  # "adam", "sgd", or "rmsprop"
@@ -33,8 +33,8 @@ if torch.cuda.is_available():
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data" / "processed"
-MODEL_DIR = PROJECT_DIR / "models" / "sgd_lr_005"
-RESULTS_DIR = PROJECT_DIR / "results" / "sgd_lr_005"
+MODEL_DIR = PROJECT_DIR / "models" / "sgd_lr_01"
+RESULTS_DIR = PROJECT_DIR / "results" / "sgd_lr_01"
 
 PLOT_DIR = RESULTS_DIR / "plots"
 

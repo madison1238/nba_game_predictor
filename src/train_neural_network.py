@@ -17,10 +17,10 @@ import matplotlib.pyplot as plt
 
 RANDOM_SEED = 42
 BATCH_SIZE = 128
-LEARNING_RATE = 0.01
+LEARNING_RATE = 0.001
 EPOCHS = 100
 DROPOUT_RATE = 0.2
-OPTIMIZER_NAME = "sgd"  # "adam", "sgd", or "rmsprop"
+OPTIMIZER_NAME = "adam"  # "adam", "sgd", or "rmsprop"
 WEIGHT_DECAY = 0.01
 
 random.seed(RANDOM_SEED)
@@ -210,6 +210,29 @@ def validate(model, validation_loader, criterion):
     return average_loss, accuracy
 
 
+
+def calculate_accuracy(model, data_loader):
+    model.eval()
+
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+        for X_batch, y_batch in data_loader:
+            X_batch = X_batch.to(DEVICE)
+            y_batch = y_batch.to(DEVICE)
+
+            outputs = model(X_batch)
+            predictions = (torch.sigmoid(outputs) >= 0.5).float()
+
+            correct += (predictions == y_batch).sum().item()
+            total += y_batch.size(0)
+
+    return correct / total
+
+
+
+
 def train_model():
     print("\n" + "=" * 55)
     print("TRAINING NBA GAME PREDICTOR")
@@ -249,17 +272,11 @@ def train_model():
 
 
     for epoch in range(EPOCHS):
-        training_loss, training_accuracy = train_one_epoch(
-            model,
-            train_loader,
-            optimizer,
-            criterion
-        )
-        validation_loss, validation_accuracy = validate(
-            model,
-            val_loader,
-            criterion
-        )
+        training_loss, _ = train_one_epoch(model, train_loader, optimizer, criterion)
+        validation_loss, _ = validate(model, val_loader, criterion)
+
+        training_accuracy = calculate_accuracy(model, train_loader)
+        validation_accuracy = calculate_accuracy(model, val_loader)
         current_lr = optimizer.param_groups[0]["lr"]
         training_losses.append(training_loss)
         validation_losses.append(validation_loss)

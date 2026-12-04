@@ -63,7 +63,7 @@ pip install torch scikit-learn pandas numpy matplotlib joblib streamlit
 
 ## Data Sources
 
-- **Raw Data (`data/raw/Games.csv`, `data/raw/TeamStatistics.csv`)**: Historical NBA game schedules/results and per-team box-score statistics. _[Insert dataset URL/citation here, e.g., Kaggle NBA Database]_. Note that `data/raw/` is excluded from version control in `.gitignore`.
+- **Raw Data (`data/raw/Games.csv`, `data/raw/TeamStatistics.csv`)**: Historical NBA game schedules/results and per-team box-score statistics. _https://www.kaggle.com/datasets/eoinamoore/historical-nba-data-and-player-box-scores_. Note that `data/raw/` is excluded from version control in `.gitignore`.
 - **Filtering & Splits**: `src/build_dataset.py` filters for Regular Season and NBA Emirates Cup games from `2000-10-01` onward. `src/prepare_training_data.py` sorts games chronologically by `gameDateTimeEst` and creates a leak-free **70% train / 15% validation / 15% test** split (`X_train.csv`, `X_val.csv`, `X_test.csv`, `y_train.csv`, `y_val.csv`, `y_test.csv`).
 
 ---

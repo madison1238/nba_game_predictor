@@ -369,6 +369,39 @@ st.markdown(
         border-color: #29304A;
     }
 
+    .model-stats {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2.5rem;
+        margin-top: 1.8rem;
+        }
+
+    .stat {
+        text-align: center;
+    }
+
+    .stat-value {
+        color: #C4B5FD;
+        font-size: 1.5rem;
+        font-weight: 850;
+        text-shadow: 0 0 15px rgba(139, 92, 246, 0.35);
+    }
+
+    .stat-label {
+        color: #94A3B8;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        margin-top: 0.25rem;
+    }
+
+    .stat-divider {
+        width: 1px;
+        height: 35px;
+        background: #343957;
+    }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -378,16 +411,34 @@ st.markdown(
 
 st.markdown(
     """
-    <div class="hero">
-        <div class="hero-tag">NBA ANALYTICS • MACHINE LEARNING</div>
-        <div class="main-title">
-            NBA GAME <span class="title-accent">PREDICTOR</span>
+<div class="hero">
+    <div class="hero-tag">
+        NEURAL NETWORK • WIN PROBABILITY ESTIMATION
+    </div>
+    <div class="main-title">
+        NBA GAME <span class="title-accent">PREDICTOR</span>
+    </div>
+    <div class="subtitle">
+        Neural network trained on historical NBA team statistics
+    </div>
+    <div class="model-stats">
+        <div class="stat">
+            <div class="stat-value">65.1%</div>
+            <div class="stat-label">TEST ACCURACY</div>
         </div>
-        <div class="subtitle">
-            Neural network-powered game predictions
+        <div class="stat-divider"></div>
+        <div class="stat">
+            <div class="stat-value">0.708</div>
+            <div class="stat-label">ROC-AUC</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+            <div class="stat-value">0.714</div>
+            <div class="stat-label">F1 SCORE</div>
         </div>
     </div>
-    """,
+</div>
+""",
     unsafe_allow_html=True,
 )
 

@@ -16,11 +16,10 @@ games, team_games = load_team_history()
 
 teams = get_team_options(games)
 
-print("\nAvailable teams:")
+'''print("\nAvailable teams:")
 for team_id, name in teams.items():
-    print(f"{team_id}: {name}")
+    print(f"{team_id}: {name}")'''
 
-# Example matchup
 home_team_id = "1610612738"  # Boston Celtics
 away_team_id = "1610612742"  # Dallas Mavericks
 prediction_date = "2026-12-10"
@@ -55,6 +54,6 @@ print(f"Home win probability: {result['home_probability']:.2%}")
 print(f"Away win probability: {result['away_probability']:.2%}")
 print("Predicted winner:", result["predicted_winner"])
 
-print("\n===== FEATURE PREVIEW =====")
-print(features.T.to_string())
+'''print("\n===== FEATURE PREVIEW =====")
+print(features.T.to_string())'''
 
